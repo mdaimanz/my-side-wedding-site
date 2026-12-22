@@ -2,17 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { WeddingWishesMarquee } from "./wedding-wishes-marquee";
+import { invitationCopy } from "@/data/invitation-copy";
 import { normalizeWeddingWishes } from "@/lib/wishes";
-import type { WeddingWish } from "@/types/wedding";
+import type { WeddingLocale, WeddingWish } from "@/types/wedding";
 
 type WishesState =
   | { status: "loading" }
   | { status: "error" }
   | { status: "ready"; wishes: WeddingWish[] };
 
-export function WeddingWishes() {
+export function WeddingWishes({ locale }: { locale: WeddingLocale }) {
   const [state, setState] = useState<WishesState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const copy = invitationCopy[locale].wishes;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -46,23 +48,23 @@ export function WeddingWishes() {
   return (
     <section className="section wedding-wishes-section" id="ucapan" aria-labelledby="wishes-heading">
       <div className="section-heading wishes-heading">
-        <p className="eyebrow">Titipan kasih</p>
-        <h2 id="wishes-heading">Ucapan &amp; Doa</h2>
-        <p>Setiap ucapan dan doa menjadi kenangan indah buat kami.</p>
+        <p className="eyebrow">{copy.label}</p>
+        <h2 id="wishes-heading">{copy.heading}</h2>
+        <p>{copy.introduction}</p>
         <div className="ornament" aria-hidden="true">♡</div>
       </div>
       <div className="wishes-content" aria-busy={state.status === "loading"}>
-        {state.status === "loading" && <p className="wishes-state" role="status">Memuatkan ucapan dan doa…</p>}
+        {state.status === "loading" && <p className="wishes-state" role="status">{copy.loading}</p>}
         {state.status === "error" && (
           <div className="wishes-state wishes-error">
-            <p role="alert">Ucapan belum dapat dimuatkan. Sila cuba lagi sebentar.</p>
+            <p role="alert">{copy.error}</p>
             <button className="button button-secondary" type="button" onClick={() => {
               setState({ status: "loading" });
               setAttempt((previous) => previous + 1);
-            }}>Cuba lagi</button>
+            }}>{copy.retry}</button>
           </div>
         )}
-        {state.status === "ready" && <WeddingWishesMarquee wishes={state.wishes} />}
+        {state.status === "ready" && <WeddingWishesMarquee wishes={state.wishes} locale={locale} />}
       </div>
     </section>
   );

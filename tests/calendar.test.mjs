@@ -71,3 +71,23 @@ test("GET /calendar returns a downloadable calendar with the shared event", asyn
   assert.equal(response.headers.get("Content-Disposition"), 'attachment; filename="walimatul-urus.ics"');
   assert.ok(unfold(await response.text()).includes("DTSTART:20270101T103000Z"));
 });
+
+test("English calendar exports localize the copy and retain the same event", async () => {
+  const { GET } = loadSource("src/app/en/calendar/route.ts", {
+    "@/data/wedding": { wedding },
+    "@/lib/calendar": calendar,
+  });
+  const response = GET();
+  assert.equal(response.headers.get("Content-Disposition"), 'attachment; filename="wedding-invitation.ics"');
+  const english = unfold(await response.text());
+  const malay = unfold(calendar.weddingCalendarFile(wedding, now));
+  const google = new URL(calendar.googleCalendarUrl(wedding, "en"));
+
+  assert.equal(google.searchParams.get("text"), "Aiman & Atiqah’s Wedding Reception");
+  assert.equal(google.searchParams.get("dates"), "20270101T103000Z/20270101T143000Z");
+  assert.ok(google.searchParams.get("details").includes(`Location: ${wedding.venue.mapUrl}`));
+  assert.ok(english.includes(`SUMMARY:${google.searchParams.get("text")}\r\n`));
+  assert.ok(english.includes(`Location: ${wedding.venue.mapUrl}`));
+  const sharedEvent = /^(?:UID|DTSTART|DTEND|LOCATION):.*/gm;
+  assert.deepEqual(english.match(sharedEvent), malay.match(sharedEvent));
+});

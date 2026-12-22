@@ -1,3 +1,5 @@
+export type WeddingLocale = "ms" | "en";
+
 export type WeddingDetails = {
   couple: { partnerOne: string; partnerTwo: string };
   invitationFrom: string[];

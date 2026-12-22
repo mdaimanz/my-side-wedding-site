@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { invitationCopy } from "@/data/invitation-copy";
 import { wedding } from "@/data/wedding";
-import { googleCalendarUrl } from "@/lib/calendar";
+import { calendarDownloadLink, googleCalendarUrl } from "@/lib/calendar";
+import type { WeddingLocale } from "@/types/wedding";
 
-const googleUrl = googleCalendarUrl(wedding);
-
-export function AddToCalendar() {
+export function AddToCalendar({ locale }: { locale: WeddingLocale }) {
   const [open, setOpen] = useState(false);
   const choicesId = useId();
   const container = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const copy = invitationCopy[locale].calendar;
+  const googleUrl = googleCalendarUrl(wedding, locale);
+  const download = calendarDownloadLink(locale);
 
   useEffect(() => {
     if (!open) return;
@@ -52,11 +55,11 @@ export function AddToCalendar() {
           <rect x="3" y="5" width="18" height="16" rx="2" />
           <path d="M16 3v4M8 3v4M3 11h18M12 14v4M10 16h4" />
         </svg>
-        Tambah ke kalendar
+        {copy.add}
       </button>
       <div className="calendar-choices" id={choicesId} hidden={!open}>
-        <a href={googleUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>Google Calendar <span className="calendar-link-hint">(tab baharu)</span></a>
-        <a href="/calendar" download="walimatul-urus.ics" onClick={() => setOpen(false)}>Apple Calendar / Outlook <span className="calendar-link-hint">(.ics)</span></a>
+        <a href={googleUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>Google Calendar <span className="calendar-link-hint">{copy.newTab}</span></a>
+        <a href={download.href} download={download.filename} onClick={() => setOpen(false)}>Apple Calendar / Outlook <span className="calendar-link-hint">(.ics)</span></a>
       </div>
     </div>
   );

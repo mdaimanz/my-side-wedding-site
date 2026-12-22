@@ -2,10 +2,11 @@
 
 import { useId, useMemo, useState } from "react";
 import { Marquee } from "@/components/ui/marquee";
+import { invitationCopy } from "@/data/invitation-copy";
 import { normalizeWeddingWishes } from "@/lib/wishes";
-import type { WeddingWish } from "@/types/wedding";
+import type { WeddingLocale, WeddingWish } from "@/types/wedding";
 
-export function WeddingWishesMarquee({ wishes }: { wishes: WeddingWish[] }) {
+export function WeddingWishesMarquee({ wishes, locale = "ms" }: { wishes: WeddingWish[]; locale?: WeddingLocale }) {
   const [paused, setPaused] = useState(false);
   const trackId = useId();
   // Card elements stay the same when the pause button changes state.
@@ -18,7 +19,7 @@ export function WeddingWishesMarquee({ wishes }: { wishes: WeddingWish[] }) {
   )), [wishes]);
 
   if (cards.length === 0) {
-    return <p className="wishes-state wishes-empty">Ucapan dan doa daripada tetamu akan dipaparkan di sini.</p>;
+    return <p className="wishes-state wishes-empty">{invitationCopy[locale].wishes.empty}</p>;
   }
 
   if (cards.length === 1) {

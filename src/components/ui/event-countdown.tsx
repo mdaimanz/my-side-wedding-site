@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { invitationCopy } from "@/data/invitation-copy";
+import type { WeddingLocale } from "@/types/wedding";
 
 const units = [
-  { label: "Hari", seconds: 86400, modulo: Infinity },
-  { label: "Jam", seconds: 3600, modulo: 24 },
-  { label: "Minit", seconds: 60, modulo: 60 },
-  { label: "Saat", seconds: 1, modulo: 60 },
+  { seconds: 86400, modulo: Infinity },
+  { seconds: 3600, modulo: 24 },
+  { seconds: 60, modulo: 60 },
+  { seconds: 1, modulo: 60 },
 ];
 
-export function EventCountdown({ targetDate }: { targetDate: string }) {
+export function EventCountdown({ targetDate, locale }: { targetDate: string; locale: WeddingLocale }) {
   const [remaining, setRemaining] = useState<number | null>(null);
+  const copy = invitationCopy[locale].event;
 
   useEffect(() => {
     const target = Date.parse(targetDate);
@@ -29,8 +32,9 @@ export function EventCountdown({ targetDate }: { targetDate: string }) {
   }, [targetDate]);
 
   return (
-    <div className="event-countdown" role="timer" aria-label="Masa sehingga majlis" aria-live="off">
-      {units.map(({ label, seconds, modulo }) => {
+    <div className="event-countdown" role="timer" aria-label={copy.countdown} aria-live="off">
+      {units.map(({ seconds, modulo }, index) => {
+        const label = copy.countdownUnits[index];
         const value = remaining === null
           ? "--"
           : String(Math.floor(remaining / seconds) % modulo).padStart(2, "0");

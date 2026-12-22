@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { invitationCopy } from "@/data/invitation-copy";
+import type { WeddingLocale } from "@/types/wedding";
 
-export function WeddingExperience({ children }: { children: ReactNode }) {
+export function WeddingExperience({ children, locale }: { children: ReactNode; locale: WeddingLocale }) {
   const [playing, setPlaying] = useState(false);
   const [starting, setStarting] = useState(false);
   const [message, setMessage] = useState("");
   const audioRef = useRef<HTMLAudioElement>(null);
   const stopAutomaticStartRef = useRef<() => void>(() => {});
   const userAttemptRef = useRef(false);
+  const copy = invitationCopy[locale].experience;
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -28,7 +31,7 @@ export function WeddingExperience({ children }: { children: ReactNode }) {
       userAttemptRef.current = true;
       void audio!.play().catch(() => {
         if (!disposed && audio!.paused) {
-          setMessage("Cuba lagi");
+          setMessage(copy.retry);
         }
       });
     }
@@ -45,7 +48,7 @@ export function WeddingExperience({ children }: { children: ReactNode }) {
       stopAutomaticStart();
       audio.removeEventListener("playing", stopAutomaticStart);
     };
-  }, []);
+  }, [copy.retry]);
 
   function playMusic() {
     const audio = audioRef.current;
@@ -54,7 +57,7 @@ export function WeddingExperience({ children }: { children: ReactNode }) {
     setMessage("");
     setStarting(true);
     void audio.play().catch(() => {
-      setMessage("Muzik belum dapat dimainkan. Tekan Mainkan muzik untuk mencuba lagi.");
+      setMessage(copy.playError);
     }).finally(() => setStarting(false));
   }
 
@@ -75,11 +78,11 @@ export function WeddingExperience({ children }: { children: ReactNode }) {
           setPlaying(false);
           setStarting(false);
           if (userAttemptRef.current) {
-            setMessage("Muzik tidak dapat dimuatkan. Jemputan masih boleh dilihat.");
+            setMessage(copy.loadError);
           }
         }}
       />
-      <main aria-label="Jemputan perkahwinan">{children}</main>
+      <main aria-label={copy.mainLabel}>{children}</main>
       <div className="wedding-music">
         {message && <p className="wedding-music-message" role="status">{message}</p>}
         <button

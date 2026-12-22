@@ -1,34 +1,39 @@
-import { wedding } from "@/data/wedding";
+import { invitationCopy } from "@/data/invitation-copy";
+import { wedding, weddingDate, weddingSchedule } from "@/data/wedding";
 import { EventCountdown } from "@/components/ui/event-countdown";
 import { SilkBackgroundAnimation } from "@/components/ui/silk-background-animation";
+import type { WeddingLocale } from "@/types/wedding";
 
-export function EventDetails() {
+export function EventDetails({ locale }: { locale: WeddingLocale }) {
+  const copy = invitationCopy[locale].event;
+  const date = weddingDate(locale);
+
   return (
     <section className="section event-section" id="majlis">
       <div className="section-heading">
-        <p className="eyebrow">Butiran Majlis</p>
-        <h2>Hari yang dinantikan</h2>
+        <p className="eyebrow">{copy.label}</p>
+        <h2>{copy.heading}</h2>
       </div>
       <div className="event-card">
         <div className="event-date-mark">
           <SilkBackgroundAnimation />
-          <strong>01</strong>
-          <span>Januari</span>
-          <small>2027</small>
-          <EventCountdown targetDate={wedding.date.iso} />
+          <strong>{date.dateNumber}</strong>
+          <span>{date.month}</span>
+          <small>{date.year}</small>
+          <EventCountdown targetDate={wedding.date.iso} locale={locale} />
         </div>
         <div className="event-information">
-          <p className="event-day">{wedding.date.day}</p>
+          <p className="event-day">{date.day}</p>
           <h3>{wedding.venue.name}</h3>
           <p>{wedding.venue.address}</p>
-          <p className="event-time">{wedding.date.time}</p>
-          <a className="event-map-link" href={wedding.venue.mapUrl} target="_blank" rel="noreferrer" aria-label="Buka lokasi di Google Maps" title="Buka lokasi di Google Maps">
-            Buka Lokasi
+          <p className="event-time">{date.time}</p>
+          <a className="event-map-link" href={wedding.venue.mapUrl} target="_blank" rel="noreferrer" aria-label={copy.mapLabel} title={copy.mapLabel}>
+            {copy.map}
           </a>
         </div>
       </div>
       <div className="schedule">
-        {wedding.schedule.map((item, index) => (
+        {weddingSchedule(locale).map((item, index) => (
           <article key={item.time}>
             <span className="schedule-index">0{index + 1}</span>
             <p>{item.time}</p>

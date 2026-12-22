@@ -1,6 +1,8 @@
 import Image from "next/image";
+import { invitationCopy } from "@/data/invitation-copy";
 import { wedding } from "@/data/wedding";
 import { MovingWaves } from "@/components/ui/moving-waves";
+import type { WeddingLocale } from "@/types/wedding";
 
 const invitationFlowers = [
   { src: "/images/invitation-flower-5.png", width: 701, height: 760 },
@@ -8,7 +10,8 @@ const invitationFlowers = [
   { src: "/images/invitation-flower-7.png", width: 1134, height: 1071 },
 ];
 
-export function Invitation() {
+export function Invitation({ locale }: { locale: WeddingLocale }) {
+  const copy = invitationCopy[locale].invitation;
   return (
     <section className="section invitation" id="jemputan">
       <MovingWaves placement="top" />
@@ -30,21 +33,21 @@ export function Invitation() {
         <Image
           className="invitation-greeting"
           src="/images/assalamualaikum-calligraphy.png"
-          alt="Assalamualaikum Warahmatullahi Wabarakatuh"
+          alt={copy.greeting}
           width={2068}
           height={366}
         />
-        <p className="hero-copy"><strong>Dengan penuh takzim, kami:</strong></p>
+        <p className="hero-copy"><strong>{copy.hosts}</strong></p>
         <div className="invitation-families">
           {wedding.invitationFrom.map((line) => <p key={line}>{line}</p>)}
         </div>
-        <p className="hero-copy"><strong>Dengan segala hormatnya menjemput Dato&apos; / Datin / Tuan / Puan / Encik / Cik seisi keluarga ke majlis anakanda kami dan pasangan</strong></p>
+        <p className="hero-copy"><strong>{copy.invitation}</strong></p>
         <div className="invitation-couple">
           <p>Muhammad Aiman Bin Masod</p>
           <p className="invitation-couple-ampersand">&amp;</p>
           <p>Nor Atiqah Binti Mohd Nor</p>
         </div>
-        <blockquote>“Semoga Allah memberkati kamu dan melimpahkan berkat kepada kamu, serta menghimpunkan kamu berdua dalam kebaikan.”</blockquote>
+        <blockquote>“{copy.blessing}”</blockquote>
       </div>
     </section>
   );

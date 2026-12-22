@@ -39,6 +39,35 @@ function loadSource(relativePath, mocks = {}, cache = new Map()) {
 const { normalizeWeddingWishes } = loadSource("src/lib/wishes.ts");
 const wish = (index) => ({ full_name: `Test Guest ${index}`, wish: `Test-only wish ${index}` });
 
+test("RSVP uses the invitation language for feedback and keeps the same saved data", async (context) => {
+  const writes = [];
+  const { submitRsvp } = loadSource("src/app/actions/rsvp.ts", {
+    "@/lib/db": { upsertRsvp: async (input) => { writes.push(input); } },
+  });
+  const initial = { status: "idle", message: "", fieldErrors: {} };
+  const empty = new FormData();
+  assert.equal((await submitRsvp("ms", initial, empty)).fieldErrors.name, "Sila masukkan nama yang sah.");
+  assert.equal((await submitRsvp("en", initial, empty)).fieldErrors.name, "Please enter a valid name.");
+  assert.equal(writes.length, 0);
+
+  const form = new FormData();
+  form.set("name", "Test Guest");
+  form.set("phone", "0123456789");
+  form.set("attendance", "attending");
+  form.set("guestCount", "2");
+  form.set("message", "Tahniah kepada pengantin!");
+  assert.equal((await submitRsvp("ms", initial, form)).message, "Terima kasih. Maklum balas anda telah disimpan.");
+  assert.equal((await submitRsvp("en", initial, form)).message, "Thank you. We’ve received your RSVP.");
+  assert.equal(writes.length, 2);
+  assert.deepEqual(writes[0], writes[1]);
+
+  context.mock.method(console, "error", () => {});
+  const failed = loadSource("src/app/actions/rsvp.ts", {
+    "@/lib/db": { upsertRsvp: async () => { throw new Error("Test database failure"); } },
+  });
+  assert.equal((await failed.submitRsvp("en", initial, form)).message, "We couldn’t save your RSVP. Please try again in a moment.");
+});
+
 function database(query) {
   let closed = 0;
   const db = loadSource("src/lib/db.ts", {
@@ -219,4 +248,11 @@ test("marquee renders an empty state, one stationary wish, and at most five acce
   const escaped = render([{ full_name: "<script>test</script>", wish: "<img src=x onerror=alert(1)>" }]);
   assert.doesNotMatch(escaped, /<script>|<img/);
   assert.match(escaped, /&lt;img/);
+});
+
+test("English wishes localize the empty state and display submitted wishes as written", () => {
+  const { WeddingWishesMarquee } = loadSource("src/components/sections/wedding-wishes-marquee.tsx");
+  const render = (wishes) => renderToStaticMarkup(createElement(WeddingWishesMarquee, { wishes, locale: "en" }));
+  assert.match(render([]), /Wishes and prayers from guests will appear here/);
+  assert.match(render([{ full_name: "Test Guest", wish: "Tahniah kepada pengantin!" }]), /Tahniah kepada pengantin!/);
 });
